@@ -7,10 +7,10 @@
 
 ---
 
-## AWS ACM Certificates
+## AWS ACM Certificates (Legacy AWS Reference)
 
 ACM certificates auto-renew if:
-1. DNS validation records are present in Route53
+1. DNS validation records are present in Route 53
 2. Certificate is attached to an active ALB/CloudFront distribution
 
 ```bash
@@ -68,7 +68,7 @@ gcloud certificate-manager dns-authorizations describe $DNS_AUTH_NAME \
   --project prj-acme-prd \
   --format="json" | jq '.dnsResourceRecord'
 
-# 2. Add the CNAME to the Route53 hosted zone (same as above)
+# 2. Add the CNAME to Google Cloud DNS (current GCP) or Route 53 (legacy AWS zones)
 ```
 
 ---

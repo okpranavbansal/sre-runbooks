@@ -7,7 +7,7 @@
 
 ## Symptoms
 
-- Confluent Cloud dashboard shows consumer lag growing
+- Consumer lag growing in GCP Cloud Monitoring (MSAK) or Confluent Cloud dashboard (legacy clusters)
 - Processing latency increasing for async workflows
 - Messages queuing in `prompt-ingestion` or `llm-response-events` topics
 - Downstream services (analytics, audit) showing stale data
@@ -16,8 +16,21 @@
 
 ## Diagnostic Steps
 
+### Current: GCP MSAK & GKE
+
 ```bash
-# 1. Check consumer group lag via Confluent CLI
+# 1. Check consumer group lag in GCP Managed Service for Apache Kafka (MSAK)
+gcloud managed-kafka consumer-groups list \
+  --cluster=<cluster-id> \
+  --location=<region>
+
+# 2. Inspect pod logs on GKE
+kubectl logs -n prd-platform -l app=llm-consumer --tail=100
+```
+
+### Legacy Reference: Confluent Cloud & ECS
+
+```bash
 confluent kafka consumer group list \
   --environment <env-id> \
   --cluster <cluster-id>
@@ -26,20 +39,12 @@ confluent kafka consumer group describe <group-id> \
   --environment <env-id> \
   --cluster <cluster-id>
 
-# 2. Check which partitions have the most lag
-# (High lag on a single partition = likely one consumer is down)
-
-# 3. Check consumer application logs
-# On ECS:
 aws ecs execute-command \
   --cluster prd-platform \
   --task <task-id> \
   --container llm-consumer \
   --interactive \
   --command "/bin/sh"
-
-# On GKE:
-kubectl logs -n prd-copilot -l app=llm-consumer --tail=100
 ```
 
 ---
@@ -67,7 +72,7 @@ aws ecs update-service \
   --force-new-deployment
 
 # GKE: restart deployment
-kubectl rollout restart deployment llm-consumer -n prd-copilot
+kubectl rollout restart deployment llm-consumer -n prd-platform
 ```
 
 ### Option B: Poison pill message — skip the bad offset
@@ -98,7 +103,7 @@ aws ecs update-service \
   --desired-count 5
 
 # GKE: scale deployment
-kubectl scale deployment llm-consumer -n prd-copilot --replicas=5
+kubectl scale deployment llm-consumer -n prd-platform --replicas=5
 ```
 
 ---

@@ -26,8 +26,8 @@
 
 - [ ] Any deployments in-flight or expected in the next few hours?
   ```bash
-  gh run list --repo acme-org/inferno --status in_progress
-  gh run list --repo acme-org/azmuth --status in_progress
+  gh run list --repo acme-org/api-gateway --status in_progress
+  gh run list --repo acme-org/llm-gateway --status in_progress
   ```
 - [ ] Any Terraform changes planned?
 - [ ] Any database migrations scheduled?
@@ -35,7 +35,7 @@
 ### 4. Known Issues (Not Yet Incidents)
 
 - [ ] Any services running degraded but within SLO? (e.g. elevated latency, non-critical queue backlog)
-- [ ] Any external dependency issues? (Confluent Cloud, AWS, GCP, Postmark, HubSpot)
+- [ ] Any external dependency issues? (GCP MSAK / Confluent, AWS, GCP, Postmark, HubSpot)
 
 ### 5. Context
 
@@ -52,15 +52,15 @@
 - [ ] Check current system health:
   ```bash
   # Quick health check
-  for svc in azmuth bifrost merlin owlery floo pensieve scryer; do
+  for svc in llm-gateway api-gateway ai-orchestrator notification-service integrations-service; do
     echo "=== $svc ===" && \
-    aws ecs describe-services --cluster prd-b2b --services $svc \
+    aws ecs describe-services --cluster prd-platform --services $svc \
       --query 'services[0].{desired:desiredCount,running:runningCount}' 2>/dev/null || \
-    kubectl get deployment $svc -n prd-copilot 2>/dev/null
+    kubectl get deployment $svc -n prd-platform 2>/dev/null
   done
   ```
 - [ ] Confirm Grafana dashboard shows no active alerts
-- [ ] Confirm you know where the runbooks are: `portfolio/sre-runbooks/runbooks/`
+- [ ] Confirm you know where the runbooks are: `sre-runbooks/runbooks/`
 - [ ] Reply in `#oncall-handoff`: "Handoff received. I'm on-call."
 
 ---
@@ -73,5 +73,5 @@
 | Data Team | — | Slack | ClickHouse, Kafka, RDS issues |
 | Infra Team | — | Slack | AWS/GCP infra, Terraform, networking |
 | CTO | — | Phone | S1 only, > 30 min, or data loss risk |
-| Vendors | Confluent Support | support.confluent.io | Kafka cluster issues |
+| Vendors | Cloud / Kafka Support | GCP Support / support.confluent.io | Managed Kafka cluster issues |
 | Vendors | AWS Support | Business Support | RDS, ECS, ACM issues |

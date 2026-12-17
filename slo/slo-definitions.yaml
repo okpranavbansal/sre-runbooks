@@ -29,8 +29,8 @@ slos:
         target: < 2000ms
         measurement_window: 30d
 
-  # Email delivery (Owlery)
-  - service: owlery-email
+  # Email delivery (Notification Service)
+  - service: notification-service
     slos:
       - name: delivery_success_rate
         description: Percentage of outbound emails successfully accepted by MTA

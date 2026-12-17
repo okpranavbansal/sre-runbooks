@@ -7,7 +7,7 @@
 
 ## Symptoms
 
-- `kubectl get pods -n prd-copilot` shows `CrashLoopBackOff` status
+- `kubectl get pods -n prd-platform` shows `CrashLoopBackOff` status
 - ArgoCD app shows `Degraded`
 - Service returning 503 (if all replicas are crashing)
 
@@ -17,16 +17,16 @@
 
 ```bash
 # 1. Identify crashing pods
-kubectl get pods -n prd-copilot | grep -E 'CrashLoop|Error|OOMKilled'
+kubectl get pods -n prd-platform | grep -E 'CrashLoop|Error|OOMKilled'
 
 # 2. Get last few log lines before crash
-kubectl logs -n prd-copilot <pod-name> --previous --tail=50
+kubectl logs -n prd-platform <pod-name> --previous --tail=50
 
 # 3. Describe pod for events (OOM, image pull errors, probe failures)
-kubectl describe pod <pod-name> -n prd-copilot
+kubectl describe pod <pod-name> -n prd-platform
 
 # 4. Check recent events in the namespace
-kubectl get events -n prd-copilot --sort-by='.lastTimestamp' | tail -20
+kubectl get events -n prd-platform --sort-by='.lastTimestamp' | tail -20
 ```
 
 ---
@@ -56,7 +56,7 @@ resources:
 
 ```bash
 # Check if the app started correctly
-kubectl logs <pod-name> -n prd-copilot | grep -i 'listen\|start\|ready\|error'
+kubectl logs <pod-name> -n prd-platform | grep -i 'listen\|start\|ready\|error'
 
 # If app starts slowly: increase initialDelaySeconds
 livenessProbe:
@@ -69,7 +69,7 @@ livenessProbe:
 
 ```bash
 # Check if the secret exists
-kubectl get secret billing-service-secret -n prd-copilot
+kubectl get secret billing-service-secret -n prd-platform
 
 # If missing: the ArgoCD KSOPS sync may have failed
 # Check ArgoCD repo-server logs for SOPS errors
@@ -86,7 +86,7 @@ kubectl describe pod <pod-name> | grep Image:
 
 # Verify image exists in Artifact Registry
 gcloud artifacts docker images list \
-  asia-southeast1-docker.pkg.dev/prj-acme-prd/copilot/billing-service
+  asia-southeast1-docker.pkg.dev/prj-acme-prd/platform/billing-service
 
 # Fix: revert to last known good image tag in Git
 ```
@@ -98,7 +98,7 @@ gcloud artifacts docker images list \
 This is expected behavior. Reloader detects the secret change and rolls the pods. Verify the new config is correct and wait for the rollout to complete.
 
 ```bash
-kubectl rollout status deployment/billing-service -n prd-copilot
+kubectl rollout status deployment/billing-service -n prd-platform
 ```
 
 ---

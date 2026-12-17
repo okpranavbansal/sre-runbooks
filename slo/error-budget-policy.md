@@ -17,11 +17,11 @@ Measurement window: **30-day rolling**. See `slo/slo-definitions.yaml` for the f
 
 | Service | SLI | Target | Error Budget/Month |
 |---------|-----|--------|--------------------|
-| Copilot API (availability) | Request success rate (non-5xx) | 99.9% | 43.8 min |
-| Copilot API (P99 latency) | P99 < 2s | 99.5% | 3.6 hours |
+| Platform API (availability) | Request success rate (non-5xx) | 99.9% | 43.8 min |
+| Platform API (P99 latency) | P99 < 2s | 99.5% | 3.6 hours |
 | LLM Orchestrator (availability) | Service availability | 99.5% | 3.6 hours |
 | LLM Orchestrator (latency) | First-token P95 < 5s | 99.5% | 3.6 hours |
-| Email delivery (Owlery) | Successful delivery rate | 99.5% | 3.6 hours |
+| Email delivery (Notification Service) | Successful delivery rate | 99.5% | 3.6 hours |
 | Data ingestion pipeline | Message processing success | 99.0% | 7.2 hours |
 
 ---

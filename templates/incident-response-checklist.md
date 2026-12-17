@@ -31,7 +31,7 @@
   # ArgoCD
   argocd app history $APP_NAME
   ```
-- [ ] Check external dependencies: Confluent Cloud, AWS status page, GCP status page
+- [ ] Check external dependencies: GCP MSAK / Confluent, AWS status page, GCP status page
 - [ ] Identify blast radius: which users/accounts are affected?
 
 ## T+15: Contain
@@ -39,7 +39,7 @@
 - [ ] If deploy caused it → rollback immediately (don't debug in prd)
   ```bash
   # ECS rollback
-  aws ecs update-service --cluster prd-b2b --service $SERVICE --task-definition $PREV_TASK_DEF
+  aws ecs update-service --cluster prd-platform --service $SERVICE --task-definition $PREV_TASK_DEF
 
   # ArgoCD rollback
   argocd app rollback $APP_NAME $REVISION
@@ -47,7 +47,7 @@
 - [ ] If traffic spike → enable rate limiting or shed load
 - [ ] If data corruption risk → take snapshot before any writes
   ```bash
-  aws rds create-db-snapshot --db-instance-identifier prd-wyzard --db-snapshot-identifier incident-$(date +%Y%m%d%H%M)
+  aws rds create-db-snapshot --db-instance-identifier prd-platform --db-snapshot-identifier incident-$(date +%Y%m%d%H%M)
   ```
 
 ## T+30: Mitigate

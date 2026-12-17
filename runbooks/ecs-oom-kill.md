@@ -12,14 +12,14 @@
 ```bash
 # Method 1: CloudWatch service events
 aws ecs describe-services \
-  --cluster prd-b2b \
+  --cluster prd-platform \
   --services $SERVICE_NAME \
   --query 'services[0].events[:5].message'
 # Look for: "task failed container health checks" or "exit code 137"
 
 # Method 2: Stopped task exit code
 aws ecs describe-tasks \
-  --cluster prd-b2b \
+  --cluster prd-platform \
   --tasks $TASK_ARN \
   --query 'tasks[0].containers[*].{name:name,exitCode:exitCode,reason:reason}'
 # Exit code 137 = OOM kill (SIGKILL from kernel)
@@ -31,7 +31,7 @@ aws ecs describe-tasks \
 aws cloudwatch get-metric-statistics \
   --namespace ECS/ContainerInsights \
   --metric-name MemoryUtilized \
-  --dimensions Name=ClusterName,Value=prd-b2b Name=ServiceName,Value=$SERVICE_NAME \
+  --dimensions Name=ClusterName,Value=prd-platform Name=ServiceName,Value=$SERVICE_NAME \
   --period 300 \
   --start-time $(date -u -v-1H +"%Y-%m-%dT%H:%M:%SZ") \
   --end-time $(date -u +"%Y-%m-%dT%H:%M:%SZ") \
@@ -47,7 +47,7 @@ aws cloudwatch get-metric-statistics \
 
 ```bash
 # 1. Get current task definition
-TASK_DEF=$(aws ecs describe-services --cluster prd-b2b --services $SERVICE_NAME --query 'services[0].taskDefinition' --output text)
+TASK_DEF=$(aws ecs describe-services --cluster prd-platform --services $SERVICE_NAME --query 'services[0].taskDefinition' --output text)
 
 # 2. Register new revision with more memory
 # Edit the task definition JSON — increment memory (e.g. 1024 → 2048)
@@ -57,7 +57,7 @@ aws ecs register-task-definition --cli-input-json file:///tmp/task-def.json
 
 # 3. Update service to use new task definition
 aws ecs update-service \
-  --cluster prd-b2b \
+  --cluster prd-platform \
   --service $SERVICE_NAME \
   --task-definition $SERVICE_NAME  # picks up latest revision
 ```
@@ -84,7 +84,7 @@ If the OOM is caused by a traffic spike, temporarily reduce ALB target group wei
 ```bash
 # SSM exec into running task
 aws ecs execute-command \
-  --cluster prd-b2b \
+  --cluster prd-platform \
   --task $TASK_ARN \
   --container $SERVICE_NAME \
   --command "kill -USR1 1" \  # if service supports it (e.g. Node.js --heapsnapshot-signal)

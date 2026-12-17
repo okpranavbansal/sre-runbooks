@@ -15,7 +15,7 @@
 aws ssm start-session --target $INSTANCE_ID
 
 # --- GKE StatefulSet ---
-kubectl exec -it clickhouse-0 -n prd-copilot -- bash
+kubectl exec -it clickhouse-0 -n prd-platform -- bash
 
 # Inside the node:
 clickhouse-client --user admin --password "$CH_PASSWORD"
@@ -130,7 +130,7 @@ KILL QUERY WHERE elapsed > 60;
 
 ```bash
 # Restart ClickHouse (GKE)
-kubectl rollout restart statefulset clickhouse -n prd-copilot
+kubectl rollout restart statefulset clickhouse -n prd-platform
 
 # Restart ClickHouse (EC2)
 sudo systemctl restart clickhouse-server

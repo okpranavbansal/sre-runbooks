@@ -12,19 +12,19 @@
 ```bash
 # 1. Check service state
 aws ecs describe-services \
-  --cluster prd-b2b \
+  --cluster prd-platform \
   --services $SERVICE_NAME \
   --query 'services[0].{desired:desiredCount,running:runningCount,pending:pendingCount,events:events[:5]}'
 
 # 2. Check deployment state
 aws ecs describe-services \
-  --cluster prd-b2b \
+  --cluster prd-platform \
   --services $SERVICE_NAME \
   --query 'services[0].deployments[*].{id:id,status:status,desired:desiredCount,running:runningCount,failed:failedTasks}'
 
 # 3. Recent service events (most informative)
 aws ecs describe-services \
-  --cluster prd-b2b \
+  --cluster prd-platform \
   --services $SERVICE_NAME \
   --query 'services[0].events[:10].message'
 ```
@@ -39,7 +39,7 @@ aws ecs describe-services \
 
 ```bash
 # Pull latest task logs
-TASK_ID=$(aws ecs list-tasks --cluster prd-b2b --service-name $SERVICE_NAME --query 'taskArns[0]' --output text | awk -F/ '{print $NF}')
+TASK_ID=$(aws ecs list-tasks --cluster prd-platform --service-name $SERVICE_NAME --query 'taskArns[0]' --output text | awk -F/ '{print $NF}')
 aws logs get-log-events \
   --log-group-name /ecs/prd-$SERVICE_NAME \
   --log-stream-name ecs/$SERVICE_NAME/$TASK_ID \
@@ -57,7 +57,7 @@ aws logs get-log-events \
 ```bash
 # Get stopped task reason
 aws ecs describe-tasks \
-  --cluster prd-b2b \
+  --cluster prd-platform \
   --tasks $TASK_ARN \
   --query 'tasks[0].{stoppedReason:stoppedReason,containers:containers[*].{name:name,exitCode:exitCode,reason:reason}}'
 ```
@@ -85,15 +85,15 @@ aws ecr describe-images \
 
 ```bash
 # Check how many tasks are On-Demand vs Spot
-aws ecs list-tasks --cluster prd-b2b --service-name $SERVICE_NAME --desired-status RUNNING | \
-  xargs aws ecs describe-tasks --cluster prd-b2b --tasks | \
+aws ecs list-tasks --cluster prd-platform --service-name $SERVICE_NAME --desired-status RUNNING | \
+  xargs aws ecs describe-tasks --cluster prd-platform --tasks | \
   jq '.tasks[].capacityProviderName'
 ```
 
 **Fix:** Temporarily force all tasks to FARGATE (On-Demand):
 ```bash
 aws ecs update-service \
-  --cluster prd-b2b \
+  --cluster prd-platform \
   --service $SERVICE_NAME \
   --capacity-provider-strategy capacityProvider=FARGATE,weight=1,base=1
 ```

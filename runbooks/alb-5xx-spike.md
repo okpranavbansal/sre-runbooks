@@ -27,8 +27,8 @@ aws cloudwatch get-metric-statistics \
   --statistics Sum
 
 # GKE: Check which service is returning 5xx
-kubectl top pods -n prd-copilot
-kubectl get events -n prd-copilot --sort-by='.lastTimestamp' | tail -30
+kubectl top pods -n prd-platform
+kubectl get events -n prd-platform --sort-by='.lastTimestamp' | tail -30
 
 # Which HTTPRoute is affected?
 # Check Cloud Monitoring: HTTP/Request count by backend_target_name
@@ -42,10 +42,10 @@ kubectl get events -n prd-copilot --sort-by='.lastTimestamp' | tail -30
 
 ```bash
 # Get logs from that service
-kubectl logs -n prd-copilot -l app=billing-service --tail=100 | grep -i 'error\|panic\|exception'
+kubectl logs -n prd-platform -l app=billing-service --tail=100 | grep -i 'error\|panic\|exception'
 
 # Check if pods are healthy
-kubectl get pods -n prd-copilot -l app=billing-service
+kubectl get pods -n prd-platform -l app=billing-service
 ```
 
 → Follow [GKE Pod CrashLoop runbook](gke-pod-crashloop.md) if pods are crashing.
@@ -67,7 +67,7 @@ argocd app rollback billing-service-prd <revision-id>
 
 ```bash
 # Check Gateway status
-kubectl describe gateway prd-copilot-gateway -n prd-copilot
+kubectl describe gateway prd-platform-gateway -n prd-platform
 
 # Check if all backend services have healthy NEGs
 gcloud compute backend-services list --project=prj-acme-prd

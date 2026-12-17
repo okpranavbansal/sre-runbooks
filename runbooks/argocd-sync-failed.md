@@ -85,28 +85,28 @@ argocd app sync billing-service-prd
 ```bash
 # Backup data first, then:
 # 1. Scale down to 0
-kubectl scale statefulset clickhouse -n prd-copilot --replicas=0
+kubectl scale statefulset clickhouse -n prd-platform --replicas=0
 
 # 2. Delete StatefulSet (but NOT the PVC - reclaimPolicy: Retain protects the data)
-kubectl delete statefulset clickhouse -n prd-copilot
+kubectl delete statefulset clickhouse -n prd-platform
 
 # 3. Re-sync from ArgoCD (will recreate with new spec)
 argocd app sync clickhouse-prd
 
 # 4. Scale back up
-kubectl scale statefulset clickhouse -n prd-copilot --replicas=1
+kubectl scale statefulset clickhouse -n prd-platform --replicas=1
 ```
 
 ### Failure 5: Resource quota exceeded
 
-**Log:** `exceeded quota: prd-copilot: pods`
+**Log:** `exceeded quota: prd-platform: pods`
 
 ```bash
 # Check current quota usage
-kubectl describe resourcequota -n prd-copilot
+kubectl describe resourcequota -n prd-platform
 
 # Check what's consuming quota
-kubectl get pods -n prd-copilot --field-selector=status.phase=Running | wc -l
+kubectl get pods -n prd-platform --field-selector=status.phase=Running | wc -l
 ```
 
 ---

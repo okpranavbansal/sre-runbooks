@@ -44,11 +44,11 @@
 |-------------|---------|-----------|
 | API Gateway, Auth | Platform SRE | Backend lead |
 | LLM Services (Bedrock) | AI Platform | Backend lead |
-| Kafka / Confluent | Platform SRE | Data engineering |
-| RDS, ClickHouse | Platform SRE | Backend lead |
+| Kafka (GCP MSAK; legacy Confluent) | Platform SRE | Data engineering |
+| Cloud SQL / ClickHouse | Platform SRE | Backend lead |
 | Neo4j | Platform SRE | Data engineering |
 | GKE / ArgoCD / Infra | Platform SRE | DevOps lead |
-| CloudFront / Route53 | DevOps lead | Platform SRE |
+| Cloud DNS / Cloud Armor (legacy Route 53) | DevOps lead | Platform SRE |
 | Billing / Payments | Backend lead | EM |
 
 ---
